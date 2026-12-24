@@ -15,7 +15,7 @@ test("loads every bundled skill with name, description, path and content", async
 
   for (const s of skills) {
     assert.ok(s.description.length > 20, s.name)
-    assert.ok(s.path.endsWith(`${s.name}/SKILL.md`))
+    assert.ok(s.path.replaceAll("\\", "/").endsWith(`${s.name}/SKILL.md`))
     assert.ok(s.content.startsWith("# "), s.name) // frontmatter stripped
   }
 })

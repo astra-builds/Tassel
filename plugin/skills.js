@@ -12,7 +12,7 @@ export async function loadSkills(dir = SKILLS_DIR) {
   for (const name of names.sort()) {
     const file = path.join(dir, name, "SKILL.md")
     let raw
-    try { raw = await fs.readFile(file, "utf8") } catch { continue }
+    try { raw = (await fs.readFile(file, "utf8")).replace(/\r\n/g, "\n") } catch { continue }
     const m = raw.match(/^---\n([\s\S]*?)\n---\n+([\s\S]*)$/)
     if (!m) continue
     const description = m[1].match(/^description:\s*(.+)$/m)?.[1]?.trim()
