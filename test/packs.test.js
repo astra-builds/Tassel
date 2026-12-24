@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
+import { pathToFileURL } from "node:url"
 import { installPack, planPack } from "../plugin/packs.js"
 
 const git = (cwd, ...a) => execFileSync("git", a, { cwd, encoding: "utf8" }).trim()
@@ -16,7 +17,7 @@ async function upstream() {
   await fs.mkdir(path.join(d, "skills/eng/nope"), { recursive: true })
   await fs.writeFile(path.join(d, "skills/eng/nope/README.md"), "no skill file")
   git(d, "add", "."); git(d, "commit", "-qm", "init")
-  return { url: "file://" + d, sha: git(d, "rev-parse", "HEAD") }
+  return { url: pathToFileURL(d).href, sha: git(d, "rev-parse", "HEAD") }
 }
 const manifest = (u, skills) => ({ sources: [{ id: "up", repo: u.url, commit: u.sha, license: "MIT", skills }] })
 

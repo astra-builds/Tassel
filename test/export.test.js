@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { execFileSync } from "node:child_process"
+import { readZipEntry } from "./zip.js"
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
@@ -37,13 +37,20 @@ test("markdown with no records still renders a valid report", () => {
 test("docx is a valid zip whose document.xml contains the prompt text", async () => {
   const buf = await toDocx(records, opts)
   assert.equal(buf.subarray(0, 2).toString(), "PK")
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "tassel-docx-"))
-  await fs.writeFile(path.join(dir, "r.docx"), buf)
-  const xml = execFileSync("unzip", ["-p", path.join(dir, "r.docx"), "word/document.xml"]).toString()
+  const xml = readZipEntry(buf, "word/document.xml")
   assert.ok(xml.includes("Write a sort function"))
   assert.ok(xml.includes("Here is `sort()`"))
 })
 test("multi-line prompts keep every line in markdown blockquote", () => {
   const md = toMarkdown([{ id: "u", ts: T, sessionID: "s", role: "user", text: "line1\nline2" }], opts)
   assert.ok(md.includes("> line1\n> line2"))
+})
+
+test("cover shows student, id, course, assignment and how to read the report", () => {
+  const md = toMarkdown(records, { ...opts, studentId: "S123", course: "CS101", assignment: "Project 2" })
+  for (const s of ["Ada", "S123", "CS101", "Project 2", "How to read this report"]) assert.ok(md.includes(s), s)
+})
+test("replies where the AI only used tools are labelled instead of dropped", () => {
+  const md = toMarkdown(records, opts)
+  assert.match(md, /ran tools or edited files/)
 })

@@ -3,8 +3,9 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
-export const MANIFEST_PATH = new URL("../skills.json", import.meta.url).pathname
+export const MANIFEST_PATH = fileURLToPath(new URL("../skills.json", import.meta.url))
 
 export function skillsHome() {
   return path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local", "share"), "tassel", "skills")

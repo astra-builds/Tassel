@@ -1,15 +1,18 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import { fileURLToPath } from "node:url"
 import { loadSkills } from "../plugin/skills.js"
 
-const dir = new URL("../skills", import.meta.url).pathname
+const dir = fileURLToPath(new URL("../skills", import.meta.url))
 
 test("loads every bundled skill with name, description, path and content", async () => {
   const skills = await loadSkills(dir)
   assert.deepEqual(skills.map((s) => s.name).sort(), [
-    "frontend-design", "frontend-ui-engineering", "github-branch", "github-commit",
-    "github-pr-create", "github-pr-inspect", "github-push", "github-status", "vercel-deploy",
+    "explain-changes", "frontend-design", "frontend-ui-engineering", "github-branch", "github-commit",
+    "github-conflicts", "github-first-time", "github-pr-create", "github-pr-inspect", "github-push",
+    "github-status", "vercel-deploy",
   ])
+
   for (const s of skills) {
     assert.ok(s.description.length > 20, s.name)
     assert.ok(s.path.endsWith(`${s.name}/SKILL.md`))

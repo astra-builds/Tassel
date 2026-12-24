@@ -3,9 +3,9 @@ import { execFileSync } from "node:child_process"
 import fs from "node:fs/promises"
 import path from "node:path"
 import { toDocx, toMarkdown } from "./export.js"
-import { missingFrom, recoverRecords } from "./recover.js"
+import { isBusy, missingFrom, recoverRecords } from "./recover.js"
 import { installPack, missingSkills, planPack, readManifest, skillsHome } from "./packs.js"
-import { endSession, ensureGitignore, ensureNotice, getState, isPaused, readSessions, setPaused, startSession } from "./store.js"
+import { endSession, ensureGitignore, ensureNotice, getConfig, getState, isPaused, readSessions, setConfig, setPaused, startSession } from "./store.js"
 import { loadSkills } from "./skills.js"
 
 export const COMMANDS = {
@@ -13,12 +13,21 @@ export const COMMANDS = {
   "tassel-pause": "Pause AI-usage recording for this project",
   "tassel-resume": "Resume AI-usage recording for this project",
   "setup-tassel": "One-time setup for this project: recording + starter skills (optionally: /setup-tassel <session-name>)",
+  "tassel-info": "Save your details for the report cover: /tassel-info name=\"Ada\" course=CS101 assignment=\"Project 2\"",
+  "tassel-help": "List the Tassel commands and suggest what to do next",
   "tassel-start": "Start a named work session (/tassel-start <name>)",
   "tassel-stop": "End the work session and write its report",
   "tassel-skills": "Preview the starter skill pack; '/tassel-skills install' downloads it",
   "tassel-export": "Export the AI-usage report: md (default), docx, or both",
 }
 
+const FIELDS = ["name", "id", "course", "assignment"]
+const BUSY_NOTE = "\nNote: the AI still seems to be replying, so its latest answer may be missing. Run this again once it finishes."
+function parseKeyValues(text) {
+  const out = {}
+  for (const m of text.matchAll(/([A-Za-z]+)=(?:"([^"]*)"|'([^']*)'|(\S*))/g)) out[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? ""
+  return out
+}
 const skillsHome_ = (d) => d ?? skillsHome()
 const gitUser = (dir) => { try { return execFileSync("git", ["config", "user.name"], { cwd: dir, encoding: "utf8" }).trim() } catch { return "" } }
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
@@ -42,6 +51,28 @@ async function writeReports(dir, records, format, base, opts) {
 export async function runCommand(dir, name, arg = "", { dbPath, now = Date.now(), author, manifest, skillsDir, onSkillsInstalled } = {}) {
   if (name === "tassel-pause") { await setPaused(dir, true); return "Tassel is paused: nothing new will be recorded until /tassel-resume. Existing logs are untouched." }
   if (name === "tassel-resume") { await setPaused(dir, false); return "Tassel is recording again." }
+
+  if (name === "tassel-info") {
+    const given = parseKeyValues(arg)
+    const bad = Object.keys(given).filter((k) => !FIELDS.includes(k))
+    if (bad.length) return `Unknown field: ${bad.join(", ")}. Use: ${FIELDS.map((f) => f + "=...").join(" ")}`
+    const cfg = Object.keys(given).length ? await setConfig(dir, given) : await getConfig(dir)
+    const shown = FIELDS.filter((f) => cfg[f]).map((f) => `${f}=${cfg[f]}`).join(", ")
+    return shown ? `Report details: ${shown}.` : 'No details saved yet. Example: /tassel-info name="Ada Lovelace" course=CS101 assignment="Project 2" (id=... is optional).'
+  }
+
+  if (name === "tassel-help") {
+    const cfg = await getConfig(dir), st = await getState(dir)
+    let missing = false
+    try { missing = (await missingSkills(manifest ?? (await readManifest()), skillsHome_(skillsDir))).length > 0 } catch { /* no manifest: skip */ }
+    const next = missing ? "/setup-tassel (recording + starter skills)"
+      : st.paused ? "/tassel-resume (recording is paused)"
+      : !(cfg.name && cfg.course && cfg.assignment) ? '/tassel-info name="Your Name" course=CS101 assignment="Project 1" (for your report cover)'
+      : st.active ? `/tassel-stop when you finish "${st.active.name}" to get its report`
+      : "/tassel-start <name> before you begin a piece of work"
+    const list = Object.entries({ "setup-tassel": COMMANDS["setup-tassel"], ...COMMANDS }).filter(([k], i, a) => a.findIndex(([x]) => x === k) === i && k !== "tassel-help").map(([k, v]) => `  /${k}: ${v}`)
+    return `Tassel commands:\n${list.join("\n")}\n\nJust ask in plain words for GitHub, deploying to Vercel, or design help; the skills are picked for you.\nNext: ${next}`
+  }
 
   if (name === "setup-tassel") {
     await ensureGitignore(dir); await ensureNotice(dir); await setPaused(dir, false)
@@ -88,9 +119,10 @@ export async function runCommand(dir, name, arg = "", { dbPath, now = Date.now()
     if (!s) return "No session is running. Start one with /tassel-start <name>."
     const { records } = await gather(dir, dbPath)
     const inSession = records.filter((r) => r.ts >= s.start && r.ts <= s.end)
-    const who = author ?? gitUser(dir)
-    const written = await writeReports(dir, inSession, "both", `${s.name}${who ? "-" + slug(who) : ""}`, { project: path.basename(dir), author: who, generatedAt: now, session: s.name })
-    return `Session "${s.name}" finished: ${inSession.filter((r) => r.role === "user").length} prompt(s) recorded. Report:\n${written.join("\n")}`
+    const cfg = await getConfig(dir)
+    const who = author ?? (cfg.name || gitUser(dir))
+    const written = await writeReports(dir, inSession, "both", `${s.name}${who ? "-" + slug(who) : ""}`, { project: path.basename(dir), author: who, studentId: cfg.id, course: cfg.course, assignment: cfg.assignment, generatedAt: now, session: s.name })
+    return `Session "${s.name}" finished: ${inSession.filter((r) => r.role === "user").length} prompt(s) recorded. Report:\n${written.join("\n")}${isBusy(dir, { ...(dbPath && { dbPath }), now }) ? BUSY_NOTE : ""}`
   }
 
   const logged = await readSessions(dir)
@@ -105,11 +137,12 @@ export async function runCommand(dir, name, arg = "", { dbPath, now = Date.now()
     if (!["md", "docx", "both"].includes(format)) return "Unknown format. Use /tassel-export md, docx, or both."
     const { records, recoveredCount } = await gather(dir, dbPath)
     const extra = { length: recoveredCount }
-    const who = author ?? gitUser(dir)
+    const cfg = await getConfig(dir)
+    const who = author ?? (cfg.name || gitUser(dir))
     const base = `ai-usage-${slug(who || path.basename(dir))}-${new Date(now).toISOString().slice(0, 10)}`
-    const written = await writeReports(dir, records, format, base, { project: path.basename(dir), author: who, generatedAt: now })
+    const written = await writeReports(dir, records, format, base, { project: path.basename(dir), author: who, studentId: cfg.id, course: cfg.course, assignment: cfg.assignment, generatedAt: now })
     const note = extra.length ? ` (${extra.length} message(s) recovered from OpenCode's history for this project)` : ""
-    return `Exported ${records.length} message(s)${note}:\n${written.join("\n")}`
+    return `Exported ${records.length} message(s)${note}:\n${written.join("\n")}${isBusy(dir, { ...(dbPath && { dbPath }), now }) ? BUSY_NOTE : ""}`
   }
   return `Unknown Tassel command: ${name}`
 }

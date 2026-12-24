@@ -57,3 +57,12 @@ test("readSessions ignores duplicate ids already on disk", async () => {
   await fs.appendFile(path.join(dir, f), JSON.stringify(rec({ id: "x" })) + "\n")
   assert.equal((await readSessions(d)).length, 1)
 })
+
+import { getConfig, setConfig } from "../plugin/store.js"
+test("student details persist and merge; empty values clear a field", async () => {
+  const d = await tmp()
+  assert.deepEqual(await getConfig(d), {})
+  await setConfig(d, { name: "Ada", course: "CS101" })
+  await setConfig(d, { assignment: "Project 2", course: "" })
+  assert.deepEqual(await getConfig(d), { name: "Ada", assignment: "Project 2" })
+})

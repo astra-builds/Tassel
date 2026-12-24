@@ -77,3 +77,23 @@ test("the model reply to a Tassel command notice is not recovered; real replies 
   const ids = (await recoverRecords("/work/proj", { dbPath })).filter((r) => r.sessionID === "s_r").map((r) => r.id)
   assert.deepEqual(ids, ["r_user", "r_a1", "r_a2"])
 })
+
+import { isBusy } from "../plugin/recover.js"
+test("isBusy: a recent unfinished reply in this project is busy; idle, old, or other projects are not", async () => {
+  const dbPath = await fixtureDb()
+  const db = new DatabaseSync(dbPath)
+  const add = (sid, dir, type, created, seq) => {
+    db.prepare("insert or ignore into session_v2 values (?,?,null)").run(sid, dir)
+    db.prepare("insert into session_message values (?,?,?,?,?,?)").run(`${sid}-${seq}`, sid, type, seq, created, JSON.stringify({ time: { created } }))
+  }
+  add("b_busy", "/work/busyproj", "assistant", 125_000, 900)
+  add("b_idle", "/work/idleproj", "assistant", 125_000, 900); add("b_idle", "/work/idleproj", "idle", 125_500, 901)
+  add("b_old", "/work/oldproj", "assistant", 1_000, 900)
+  db.close()
+  const now = 130_000
+  assert.equal(isBusy("/work/busyproj", { dbPath, now }), true)
+  assert.equal(isBusy("/work/idleproj", { dbPath, now }), false)
+  assert.equal(isBusy("/work/oldproj", { dbPath, now }), false)
+  assert.equal(isBusy("/work/busyproj-other", { dbPath, now }), false)
+  assert.equal(isBusy("/work/proj", { dbPath: "/nonexistent.db", now }), false)
+})

@@ -6,7 +6,7 @@ Tassel is for **documentation and academic-integrity disclosure**: a simple proo
 
 ## Install
 
-Requires OpenCode 2.x and Node 22+.
+Requires OpenCode 2.x and Node 22.13+. Works on Linux, macOS and Windows (tested by CI on all three; `git` must be installed).
 
 ```sh
 opencode plugin add github:astra-builds/Tassel
@@ -41,6 +41,8 @@ After that you never type skill names. Just ask in plain words: "deploy to verce
 |---|---|
 | `/tassel-status` | Shows whether recording is on and how much is logged |
 | `/tassel-pause` / `/tassel-resume` | Stop / restart recording for this project |
+| `/tassel-help` | Lists the commands and tells you the next thing to do |
+| `/tassel-info name="..." course=... assignment="..."` | Saves your details (`id=...` optional) for the report cover |
 | `/tassel-start <name>` | Begins a named work session (e.g. `/tassel-start login-page`) |
 | `/tassel-stop` | Ends the session and writes its report, named after the session, in Markdown and Word |
 | `/setup-tassel [name]` | One-time project setup: recording + starter skills (+ optional session) |
@@ -55,11 +57,13 @@ The report is named `ai-usage-<your git user.name>-<date>`, so teammates' report
 
 ## Skills included
 
-`github-status`, `github-branch`, `github-commit`, `github-push`, `github-pr-create`, `github-pr-inspect`: beginner GitHub workflows. They never force-push, reset, or delete, ask before committing/pushing, and never merge without your explicit approval.
+`github-first-time` (set up git + GitHub from scratch), `github-status`, `github-branch`, `github-commit`, `github-push`, `github-pr-create`, `github-pr-inspect`, `github-conflicts` (resolve merge conflicts safely): beginner GitHub workflows. They never force-push, reset, or delete, ask before committing/pushing, and never merge without your explicit approval.
 
 `vercel-deploy`: deploys with the official `vercel` CLI (preview by default; production only when you ask).
 
 `frontend-design`, `frontend-ui-engineering`: guidance for better-looking, accessible UI.
+
+`explain-changes`: after the AI edits your code, it explains what changed and why, and asks you a quick question, so you understand your own submission.
 
 **Starter pack** (installed by `/setup-tassel`, from [Matt Pocock's skills](https://github.com/mattpocock/skills), MIT-licensed, pinned to one commit): `grilling` (asks questions to sharpen a plan before coding), `tdd` (test-first features), `diagnosing-bugs` (a method for "it's broken"; includes scripts), `code-review` (check your changes before handing in). The list lives in `skills.json`.
 
@@ -67,7 +71,8 @@ The report is named `ai-usage-<your git user.name>-<date>`, so teammates' report
 
 - Needs OpenCode's current (V2) plugin API. Older OpenCode versions are not supported.
 - Token counts are exactly what the provider reports; some free/local models report none (shown as `n/a`).
-- Exports in the middle of a reply may miss that reply; run `/tassel-export` when the AI is idle.
+- If you export while the AI is still replying, Tassel warns you that the latest answer may be missing; just run it again when the reply finishes.
+- Reply steps where the AI only ran tools or edited files are shown as "No text reply" in the report.
 
 ## Development
 

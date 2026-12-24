@@ -58,6 +58,20 @@ export async function ensureGitignore(projectDir) {
   await fs.writeFile(file, `${current}${sep}.tassel/\n`)
 }
 
+const configPath = (projectDir) => path.join(root(projectDir), "config.json")
+/** Student details for the report cover: { name, id, course, assignment } (only fields that are set). */
+export async function getConfig(projectDir) {
+  try { return JSON.parse(await fs.readFile(configPath(projectDir), "utf8")) } catch { return {} }
+}
+/** Merge `patch` into the saved details; an empty string clears that field. */
+export async function setConfig(projectDir, patch) {
+  const next = { ...(await getConfig(projectDir)), ...patch }
+  for (const k of Object.keys(next)) if (!next[k]) delete next[k]
+  await fs.mkdir(root(projectDir), { recursive: true })
+  await fs.writeFile(configPath(projectDir), JSON.stringify(next, null, 1) + "\n")
+  return next
+}
+
 const EMPTY_STATE = { paused: false, active: null, sessions: [] }
 
 /** { paused, active: {name,start,end:null}|null, sessions: [{name,start,end}] } */

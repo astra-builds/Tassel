@@ -1,8 +1,9 @@
 // Reads the bundled skills/<name>/SKILL.md files so the plugin can register them with OpenCode.
 import fs from "node:fs/promises"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
-export const SKILLS_DIR = new URL("../skills", import.meta.url).pathname
+export const SKILLS_DIR = fileURLToPath(new URL("../skills", import.meta.url))
 
 export async function loadSkills(dir = SKILLS_DIR) {
   let names
