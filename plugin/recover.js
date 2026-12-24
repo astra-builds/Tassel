@@ -23,12 +23,15 @@ export async function recoverRecords(projectDir, { dbPath = defaultDbPath() } = 
     const sessions = db.prepare("select id, directory from session_v2 where parent_id is null").all()
       .filter((s) => inside(s.directory, projectDir))
     const out = []
-    const msgs = db.prepare("select id, type, data from session_message where session_id = ? and type in ('user','assistant') order by seq")
+    const msgs = db.prepare("select id, type, data from session_message where session_id = ? and type in ('user','assistant','synthetic') order by seq")
     const parts = db.prepare("select data from session_part where message_id = ? and type = 'text' order by ordinal")
     for (const s of sessions) {
+      let skipReply = false // the model's reply to a Tassel command notice is not the student's AI usage
       for (const m of msgs.all(s.id)) {
         const d = JSON.parse(m.data)
-        if (m.type === "user") {
+        if (m.type === "synthetic") { if (d.metadata?.tassel) skipReply = true }
+        else if (m.type === "assistant" && skipReply) skipReply = false
+        else if (m.type === "user") {
           out.push({ id: m.id, ts: d.time?.created, sessionID: s.id, role: "user", text: redact(d.text) })
         } else {
           const text = parts.all(m.id).map((p) => JSON.parse(p.data).text).join("\n\n")

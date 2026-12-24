@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "id": "mattpocock",
+      "repo": "https://github.com/mattpocock/skills",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "license": "MIT",
+      "skills": [
+        { "name": "grilling", "path": "skills/productivity/grilling", "about": "asks you questions to sharpen a plan before any code is written" },
+        { "name": "tdd", "path": "skills/engineering/tdd", "about": "builds a feature test-first" },
+        { "name": "diagnosing-bugs", "path": "skills/engineering/diagnosing-bugs", "about": "a step-by-step method for \"it's broken\"", "scripts": true },
+        { "name": "code-review", "path": "skills/engineering/code-review", "about": "checks your changes before you hand in" }
+      ]
+    }
+  ]
+}

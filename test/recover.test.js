@@ -58,3 +58,22 @@ test("missingFrom drops recovered records already logged (assistant by id, user 
   ]
   assert.deepEqual(missingFrom(logged, recovered).map((r) => r.id), ["a2"])
 })
+
+test("the model reply to a Tassel command notice is not recovered; real replies around it are", async () => {
+  const dbPath = await fixtureDb()
+  const db = new DatabaseSync(dbPath)
+  db.prepare("insert into session_v2 values ('s_r','/work/proj',null)").run()
+  const msg = (seq, id, type, data) => db.prepare("insert into session_message values (?,?,?,?,?,?)").run(id, "s_r", type, seq, data.time.created, JSON.stringify(data))
+  const asst = (t) => ({ time: { created: t, completed: t }, model: { id: "m", providerID: "p" }, tokens: { input: 1, output: 1, reasoning: 0, cache: { read: 0, write: 0 } }, content: [] })
+  msg(1, "r_user", "user", { time: { created: 10 }, text: "real prompt" })
+  msg(2, "r_a1", "assistant", asst(11))
+  msg(3, "r_note", "synthetic", { time: { created: 12 }, text: "notice", metadata: { tassel: true } })
+  msg(4, "r_relay", "assistant", asst(13))
+  msg(5, "r_a2", "assistant", asst(14))
+  db.prepare("insert into session_part values (?,?,?,?,?)").run("r_a1", "s_r", 0, "text", JSON.stringify({ type: "text", text: "answer 1" }))
+  db.prepare("insert into session_part values (?,?,?,?,?)").run("r_relay", "s_r", 0, "text", JSON.stringify({ type: "text", text: "relayed notice" }))
+  db.prepare("insert into session_part values (?,?,?,?,?)").run("r_a2", "s_r", 0, "text", JSON.stringify({ type: "text", text: "answer 2" }))
+  db.close()
+  const ids = (await recoverRecords("/work/proj", { dbPath })).filter((r) => r.sessionID === "s_r").map((r) => r.id)
+  assert.deepEqual(ids, ["r_user", "r_a1", "r_a2"])
+})

@@ -58,13 +58,40 @@ export async function ensureGitignore(projectDir) {
   await fs.writeFile(file, `${current}${sep}.tassel/\n`)
 }
 
-export async function isPaused(projectDir) {
-  try { return JSON.parse(await fs.readFile(statePath(projectDir), "utf8")).paused === true } catch { return false }
+const EMPTY_STATE = { paused: false, active: null, sessions: [] }
+
+/** { paused, active: {name,start,end:null}|null, sessions: [{name,start,end}] } */
+export async function getState(projectDir) {
+  try { return { ...EMPTY_STATE, ...JSON.parse(await fs.readFile(statePath(projectDir), "utf8")) } } catch { return { ...EMPTY_STATE } }
+}
+async function saveState(projectDir, state) {
+  await fs.mkdir(root(projectDir), { recursive: true })
+  await fs.writeFile(statePath(projectDir), JSON.stringify(state, null, 1) + "\n")
 }
 
-export async function setPaused(projectDir, paused) {
-  await fs.mkdir(root(projectDir), { recursive: true })
-  await fs.writeFile(statePath(projectDir), JSON.stringify({ paused }) + "\n")
+export async function isPaused(projectDir) { return (await getState(projectDir)).paused === true }
+export async function setPaused(projectDir, paused) { await saveState(projectDir, { ...(await getState(projectDir)), paused }) }
+
+const safeName = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "session"
+
+/** Begin a named work session. Returns null if one is already active. Recording itself is always on. */
+export async function startSession(projectDir, name, now = Date.now()) {
+  const st = await getState(projectDir)
+  if (st.active) return null
+  let unique = safeName(name), n = 2
+  while (st.sessions.some((x) => x.name === unique)) unique = `${safeName(name)}-${n++}`
+  const active = { name: unique, start: now, end: null }
+  await saveState(projectDir, { ...st, active })
+  return active
+}
+
+/** End the active session. Returns it, or null if none is active. */
+export async function endSession(projectDir, now = Date.now()) {
+  const st = await getState(projectDir)
+  if (!st.active) return null
+  const done = { ...st.active, end: now }
+  await saveState(projectDir, { ...st, active: null, sessions: [...st.sessions, done] })
+  return done
 }
 
 const NOTICE = `Tassel records your OpenCode prompts and the AI's replies (with model and token counts)
@@ -73,6 +100,7 @@ machine; nothing is uploaded. This folder is git-ignored.
 
   /tassel-status   show what is being recorded
   /tassel-pause    stop recording    /tassel-resume   start again
+  /tassel-start    begin a named work session   /tassel-stop   end it and get its report
   /tassel-export   write a Markdown / Word report
 
 Likely secrets (API keys, tokens, passwords) are masked before being written.

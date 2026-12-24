@@ -5,7 +5,7 @@ const stamp = (ts) => new Date(ts).toISOString().replace("T", " ").replace(/\.\d
 const modelName = (r) => (r.model ? `${r.provider ? r.provider + "/" : ""}${r.model}` : "unknown model")
 const n = (x) => Number(x).toLocaleString("en-US")
 
-export function buildReport(records, { project = "project", author = "", generatedAt = Date.now() } = {}) {
+export function buildReport(records, { project = "project", author = "", generatedAt = Date.now(), session = "" } = {}) {
   const totals = { prompts: 0, responses: 0, tokens: { input: 0, output: 0, reasoning: 0, cacheRead: 0, cacheWrite: 0 }, withoutTokenData: 0, models: [] }
   const bySession = new Map()
   for (const r of [...records].sort((a, b) => a.ts - b.ts)) {
@@ -28,7 +28,7 @@ export function buildReport(records, { project = "project", author = "", generat
     if (!s.turns.length) s.turns.push({ prompt: null, responses: [] })
     if (r.text) s.turns[s.turns.length - 1].responses.push(r)
   }
-  return { project, author, generatedAt, totals, sessions: [...bySession.values()] }
+  return { project, author, generatedAt, session, totals, sessions: [...bySession.values()] }
 }
 
 function summaryLines(r) {
@@ -47,7 +47,7 @@ function summaryLines(r) {
 }
 const tokenNote = (x) => (x.tokens ? `${n(x.tokens.input)} in / ${n(x.tokens.output)} out tokens` : "tokens n/a")
 const header = (r) => [
-  `AI Usage Report: ${r.project}`,
+  `AI Usage Report: ${r.project}${r.session ? ` · session "${r.session}"` : ""}`,
   `${r.author ? "Student: " + r.author + " · " : ""}Generated ${stamp(r.generatedAt)} from local Tassel logs (prompts and replies as recorded; likely secrets masked).`,
 ]
 

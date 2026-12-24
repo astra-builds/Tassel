@@ -18,7 +18,13 @@ Or add it by hand to `opencode.jsonc` (per project, or `~/.config/opencode/openc
 { "plugins": ["github:astra-builds/Tassel"] }
 ```
 
-That's it. Start OpenCode in your project and work as usual.
+Then, once at the start of your project, in OpenCode:
+
+```
+/tassel-skills install
+```
+
+This downloads a small starter pack of helper skills (see below). It shows you what it will download and from where, and uses one pinned, reviewed version of each. Run `/tassel-skills` on its own to preview without installing anything.
 
 ## What gets recorded (and where)
 
@@ -33,7 +39,12 @@ That's it. Start OpenCode in your project and work as usual.
 |---|---|
 | `/tassel-status` | Shows whether recording is on and how much is logged |
 | `/tassel-pause` / `/tassel-resume` | Stop / restart recording for this project |
+| `/tassel-start <name>` | Begins a named work session (e.g. `/tassel-start login-page`) |
+| `/tassel-stop` | Ends the session and writes its report, named after the session, in Markdown and Word |
+| `/tassel-skills` / `/tassel-skills install` | Preview / download the starter skill pack |
 | `/tassel-export [md\|docx\|both]` | Writes the report to `tassel-report/` (Markdown by default) |
+
+Recording is always on; `/tassel-start` and `/tassel-stop` just mark where a piece of work begins and ends, so you get one report per session.
 
 Each command's result is shown by one short model reply; Tassel does not count that reply as your AI usage.
 
@@ -47,7 +58,7 @@ The report is named `ai-usage-<your git user.name>-<date>`, so teammates' report
 
 `frontend-design`, `frontend-ui-engineering`: guidance for better-looking, accessible UI.
 
-For more general-purpose skills, see Matt Pocock's skills repo (https://github.com/mattpocock/skills); they are not bundled here.
+**Starter pack** (installed by `/tassel-skills install`, from [Matt Pocock's skills](https://github.com/mattpocock/skills), MIT-licensed, pinned to one commit): `grilling` (asks questions to sharpen a plan before coding), `tdd` (test-first features), `diagnosing-bugs` (a method for "it's broken"; includes scripts), `code-review` (check your changes before handing in). The list lives in `skills.json`.
 
 ## Limits
 
