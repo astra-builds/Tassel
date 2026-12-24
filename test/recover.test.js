@@ -1,0 +1,60 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import fs from "node:fs/promises"
+import os from "node:os"
+import path from "node:path"
+import { DatabaseSync } from "node:sqlite"
+import { recoverRecords, missingFrom } from "../plugin/recover.js"
+
+async function fixtureDb() {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "tassel-db-"))
+  const file = path.join(dir, "opencode.db")
+  const db = new DatabaseSync(file)
+  db.exec(`create table session_v2 (id text primary key, directory text not null, parent_id text);
+    create table session_message (id text primary key, session_id text, type text, seq integer, time_created integer, data text);
+    create table session_part (message_id text, session_id text, ordinal integer, type text, data text);`)
+  const session = (id, directory, parent = null) => db.prepare("insert into session_v2 values (?,?,?)").run(id, directory, parent)
+  let seq = 0
+  const msg = (sid, id, type, data) => db.prepare("insert into session_message values (?,?,?,?,?,?)").run(id, sid, type, seq++, data.time.created, JSON.stringify(data))
+  const part = (sid, mid, ordinal, type, text) => db.prepare("insert into session_part values (?,?,?,?,?)").run(mid, sid, ordinal, type, JSON.stringify({ type, text }))
+  for (const [sid, directory, parent] of [["s_in", "/work/proj"], ["s_sub", "/work/proj/packages/a"], ["s_other", "/work/proj-other"], ["s_far", "/elsewhere"], ["s_agent", "/work/proj", "s_in"]]) {
+    session(sid, directory, parent)
+    msg(sid, `u_${sid}`, "user", { time: { created: 1000 }, text: `prompt ${sid}` })
+    msg(sid, `a_${sid}`, "assistant", { time: { created: 2000 }, model: { id: "m1", providerID: "p1" }, agent: "build", cost: 0, tokens: { input: 5, output: 2, reasoning: 1, cache: { read: 0, write: 0 } }, content: [] })
+    part(sid, `a_${sid}`, 0, "reasoning", "secret thoughts")
+    part(sid, `a_${sid}`, 1, "text", `answer ${sid}`)
+  }
+  db.close()
+  return file
+}
+
+test("recovers only sessions inside the project, never siblings or subagent sessions", async () => {
+  const dbPath = await fixtureDb()
+  const recs = await recoverRecords("/work/proj", { dbPath })
+  assert.deepEqual([...new Set(recs.map((r) => r.sessionID))].sort(), ["s_in", "s_sub"])
+  const a = recs.find((r) => r.id === "a_s_in")
+  assert.equal(a.text, "answer s_in")
+  assert.equal(a.model, "m1"); assert.equal(a.provider, "p1")
+  assert.deepEqual(a.tokens, { input: 5, output: 2, reasoning: 1, cache: { read: 0, write: 0 } })
+  assert.ok(!recs.some((r) => r.text.includes("secret thoughts")))
+})
+test("recovered text is redacted", async () => {
+  const dbPath = await fixtureDb()
+  const db = new DatabaseSync(dbPath)
+  db.prepare("update session_part set data=? where message_id='a_s_in' and ordinal=1").run(JSON.stringify({ type: "text", text: "token ghp_abcdefghijklmnopqrstuvwxyz0123456789" }))
+  db.close()
+  const a = (await recoverRecords("/work/proj", { dbPath })).find((r) => r.id === "a_s_in")
+  assert.equal(a.text, "token [REDACTED]")
+})
+test("missing database returns []", async () => {
+  assert.deepEqual(await recoverRecords("/work/proj", { dbPath: "/nonexistent/x.db" }), [])
+})
+test("missingFrom drops recovered records already logged (assistant by id, user by session+text)", () => {
+  const logged = [{ id: "a1", sessionID: "s", role: "assistant", ts: 5, text: "x" }, { id: "inbox9", sessionID: "s", role: "user", ts: 1000, text: "hello" }]
+  const recovered = [
+    { id: "a1", sessionID: "s", role: "assistant", ts: 5, text: "x" },
+    { id: "dbuser", sessionID: "s", role: "user", ts: 1100, text: "hello" },
+    { id: "a2", sessionID: "s", role: "assistant", ts: 9, text: "y" },
+  ]
+  assert.deepEqual(missingFrom(logged, recovered).map((r) => r.id), ["a2"])
+})

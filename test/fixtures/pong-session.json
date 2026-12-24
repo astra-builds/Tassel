@@ -1,0 +1,429 @@
+[
+ {
+  "id": "evt_2a832b13a001t9IDAaVvRBzpgG",
+  "created": 1798118224186,
+  "type": "session.created",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 0,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "projectID": "3e9d5093a03b64c937314bf029cd55dc262fe64f",
+   "location": {
+    "directory": "/tmp/tassel-scratch"
+   },
+   "subpath": "",
+   "slug": "happy-tiger",
+   "model": {
+    "id": "nemotron-3.5-lightning-free",
+    "providerID": "opencode"
+   },
+   "version": "2.5.1"
+  }
+ },
+ {
+  "id": "evt_2a832b174001VhAVV5woBN73Eg",
+  "created": 1798118224244,
+  "type": "session.inbox.enqueued",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 1,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "inboxID": "msg_2a832b159001Y582uQZCcQzRw8",
+   "item": {
+    "type": "user",
+    "payload": {
+     "text": "Reply with exactly the word: pong",
+     "files": []
+    },
+    "delivery": "steer"
+   }
+  }
+ },
+ {
+  "id": "evt_2a832b1aa001n5iqzpDzkILmka",
+  "created": 1798118224299,
+  "type": "session.execution.started",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 2,
+   "version": 1
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q"
+  }
+ },
+ {
+  "id": "evt_2a832b1ee001r45zdsAELNpoSZ",
+  "created": 1798118224366,
+  "metadata": {
+   "instructions": {
+    "initial": true
+   }
+  },
+  "type": "session.instructions.updated",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 3,
+   "version": 2
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "delta": {
+    "core/codemode": "446d62947e46260d7ef247aa6d47d10b5726a638cc21958fc867c09fe11f579e",
+    "core/skill-guidance": "8816a61bfdf18ceab3b86f8f845c219552008ef15d7caf5edcfa7f05f41b2428",
+    "core/instructions": "c00a027167188df0dca96c76c07201b746a9c246a400410c6664ffc639d9087c",
+    "core/date": "d841b04cdd94d51a3619125347dcf053f95e3375401660c60240c777a6730759",
+    "core/environment": "da7f3dfba6ec000f7a816bdb6b457810f5938a034ed8dbcb758c77497a1674d6"
+   }
+  }
+ },
+ {
+  "id": "evt_2a832b1fa0011m4ES4swOrrUPk",
+  "created": 1798118224378,
+  "type": "session.inbox.delivered",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 4,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "inboxID": "msg_2a832b159001Y582uQZCcQzRw8"
+  }
+ },
+ {
+  "id": "evt_2a832b8bd001iRPW5jhp47b4zy",
+  "created": 1798118226110,
+  "type": "session.step.started",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 5,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "agent": "build",
+   "model": {
+    "id": "nemotron-3.5-lightning-free",
+    "providerID": "opencode",
+    "variant": "default"
+   },
+   "started": 1798118224515
+  }
+ },
+ {
+  "id": "evt_2a832b8c8001FwgWW6zkZzkhM5",
+  "created": 1798118226121,
+  "type": "session.step.first-token",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 6,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb"
+  }
+ },
+ {
+  "id": "evt_2a832b8cf001SCXeqdOwHJMSbE",
+  "created": 1798118226127,
+  "type": "session.reasoning.started",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 7,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0,
+   "native": {
+    "reasoningField": "reasoning_content"
+   }
+  }
+ },
+ {
+  "id": "evt_2a832b93d001lzOBF78a2q92kn",
+  "created": 1798118226237,
+  "type": "session.reasoning.delta",
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0,
+   "delta": "The"
+  }
+ },
+ {
+  "id": "evt_2a832bc2a001B9dnsl4n6wgQcj",
+  "created": 1798118226986,
+  "type": "session.reasoning.delta",
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0,
+   "delta": " user is asking me to reply with exactly the"
+  }
+ },
+ {
+  "id": "evt_2a832be910011op6XNSOd6cCKe",
+  "created": 1798118227601,
+  "type": "session.reasoning.delta",
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0,
+   "delta": " word \"pong\". This is a very simple request - they just want me to output the"
+  }
+ },
+ {
+  "id": "evt_2a832c08c001GvtVdEcDgWW7B8",
+  "created": 1798118228109,
+  "type": "session.reasoning.delta",
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0,
+   "delta": " word \"pong\". I don't need to use any tools or search for anything. I'll"
+  }
+ },
+ {
+  "id": "evt_2a832c191001d0LqWNFTzv4wvq",
+  "created": 1798118228369,
+  "type": "session.reasoning.delta",
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0,
+   "delta": " just output \"pong\" as requested."
+  }
+ },
+ {
+  "id": "evt_2a832c192001SaQoOiRKDffLjn",
+  "created": 1798118228370,
+  "type": "session.text.started",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 8,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0
+  }
+ },
+ {
+  "id": "evt_2a832c1a0001Z2vuvgrEaU4qd2",
+  "created": 1798118228385,
+  "type": "session.reasoning.ended",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 9,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0,
+   "text": "The user is asking me to reply with exactly the word \"pong\". This is a very simple request - they just want me to output the word \"pong\". I don't need to use any tools or search for anything. I'll just output \"pong\" as requested.",
+   "native": {
+    "reasoningField": "reasoning_content"
+   }
+  }
+ },
+ {
+  "id": "evt_2a832c1a9001xIeJgNZisqiOeS",
+  "created": 1798118228393,
+  "type": "session.text.delta",
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0,
+   "delta": "pong"
+  }
+ },
+ {
+  "id": "evt_2a832c1aa001wPYW7K8iOdbPut",
+  "created": 1798118228394,
+  "type": "session.text.ended",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 10,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "ordinal": 0,
+   "text": "pong"
+  }
+ },
+ {
+  "id": "evt_2a832c1b2001SnwMQ6riq8PmGn",
+  "created": 1798118228402,
+  "type": "session.step.streamed",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 11,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb"
+  }
+ },
+ {
+  "id": "evt_2a832c1b80014ubOpYRdF1VQMq",
+  "created": 1798118228408,
+  "type": "session.step.ended",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 12,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "assistantMessageID": "msg_2a832b26b001iNyV5ZLVPdJuFb",
+   "finish": "stop",
+   "rawFinish": "stop",
+   "cost": 0,
+   "tokens": {
+    "input": 25126,
+    "output": 4,
+    "reasoning": 58,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "evt_2a832c1c1001RAFeYeZgnSCN5g",
+  "created": 1798118228417,
+  "type": "session.usage.updated",
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "cost": 0,
+   "tokens": {
+    "input": 25126,
+    "output": 4,
+    "reasoning": 58,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "evt_2a832c1d0001T6bf7WgmS5gprN",
+  "created": 1798118228433,
+  "type": "session.execution.succeeded",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 13,
+   "version": 1
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q"
+  }
+ },
+ {
+  "id": "evt_2a833d8d1001qzcw8Iiki51KkP",
+  "created": 1798118299857,
+  "type": "session.usage.updated",
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "cost": 0,
+   "tokens": {
+    "input": 25594,
+    "output": 10,
+    "reasoning": 2784,
+    "cache": {
+     "read": 0,
+     "write": 0
+    }
+   }
+  }
+ },
+ {
+  "id": "evt_2a833d8d5001lUN9FGREJ1CKGX",
+  "created": 1798118299861,
+  "type": "session.renamed",
+  "durable": {
+   "aggregateID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "seq": 15,
+   "version": 1
+  },
+  "location": {
+   "directory": "/tmp/tassel-scratch"
+  },
+  "data": {
+   "sessionID": "ses_d57cd4ecdffenz1PbajVnLsO0Q",
+   "title": "Reply with pong"
+  }
+ }
+]
