@@ -4,20 +4,22 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { toDocx, toMarkdown } from "./export.js"
 import { missingFrom, recoverRecords } from "./recover.js"
-import { installPack, planPack, readManifest, skillsHome } from "./packs.js"
-import { endSession, getState, isPaused, readSessions, setPaused, startSession } from "./store.js"
+import { installPack, missingSkills, planPack, readManifest, skillsHome } from "./packs.js"
+import { endSession, ensureGitignore, ensureNotice, getState, isPaused, readSessions, setPaused, startSession } from "./store.js"
 import { loadSkills } from "./skills.js"
 
 export const COMMANDS = {
   "tassel-status": "Show what Tassel is recording for this project",
   "tassel-pause": "Pause AI-usage recording for this project",
   "tassel-resume": "Resume AI-usage recording for this project",
+  "setup-tassel": "One-time setup for this project: recording + starter skills (optionally: /setup-tassel <session-name>)",
   "tassel-start": "Start a named work session (/tassel-start <name>)",
   "tassel-stop": "End the work session and write its report",
   "tassel-skills": "Preview the starter skill pack; '/tassel-skills install' downloads it",
   "tassel-export": "Export the AI-usage report: md (default), docx, or both",
 }
 
+const skillsHome_ = (d) => d ?? skillsHome()
 const gitUser = (dir) => { try { return execFileSync("git", ["config", "user.name"], { cwd: dir, encoding: "utf8" }).trim() } catch { return "" } }
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 
@@ -41,8 +43,25 @@ export async function runCommand(dir, name, arg = "", { dbPath, now = Date.now()
   if (name === "tassel-pause") { await setPaused(dir, true); return "Tassel is paused: nothing new will be recorded until /tassel-resume. Existing logs are untouched." }
   if (name === "tassel-resume") { await setPaused(dir, false); return "Tassel is recording again." }
 
+  if (name === "setup-tassel") {
+    await ensureGitignore(dir); await ensureNotice(dir); await setPaused(dir, false)
+    const home = skillsHome_(skillsDir)
+    const lines = ["Tassel is set up for this project. Recording is on (local only, git-ignored)."]
+    try {
+      const m = manifest ?? (await readManifest())
+      const need = await missingSkills(m, home)
+      if (need.length) { const r = await installPack(m, home); await onSkillsInstalled?.(); lines.push(`Downloaded starter skills: ${r.installed.join(", ")}.`) }
+      else lines.push("Starter skills are already installed.")
+    } catch (err) {
+      lines.push(`Could not download the starter skills (is git installed and are you online?): ${String(err.message).split("\n")[0]}. Recording still works; run /setup-tassel again later.`)
+    }
+    if (arg.trim()) { const s = await startSession(dir, arg.trim(), now); lines.push(s ? `Work session "${s.name}" started; run /tassel-stop when you finish to get its report.` : "A work session is already running.") }
+    lines.push("Just ask in plain words, e.g. \"deploy to vercel\", \"commit my work\", \"open a pull request\", \"make this page look better\". Reports: /tassel-stop or /tassel-export.")
+    return lines.join("\n")
+  }
+
   if (name === "tassel-skills") {
-    const home = skillsDir ?? skillsHome()
+    const home = skillsHome_(skillsDir)
     let m
     try { m = manifest ?? (await readManifest()) } catch (err) { return `Tassel could not read its skill list: ${err.message}` }
     if (arg.trim().toLowerCase() !== "install") {

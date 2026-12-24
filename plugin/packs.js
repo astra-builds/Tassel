@@ -15,6 +15,13 @@ const exists = (p) => fs.access(p).then(() => true, () => false)
 const validName = (n) => /^[a-z0-9][a-z0-9-]*$/.test(n)
 const validPath = (p) => typeof p === "string" && p && !path.isAbsolute(p) && !p.split("/").includes("..")
 
+/** Names of pack skills not yet present in `home`. */
+export async function missingSkills(manifest, home) {
+  const out = []
+  for (const src of manifest.sources) for (const s of src.skills) if (!(await exists(path.join(home, s.name, "SKILL.md")))) out.push(s.name)
+  return out
+}
+
 /** Plain-language preview. Reads nothing from the network and writes nothing. */
 export async function planPack(manifest, home, bundled = []) {
   const lines = ["Already built into Tassel (always on): " + bundled.join(", ") + ".", ""]

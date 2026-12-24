@@ -83,3 +83,40 @@ test("tassel-skills previews by default and installs only on 'install'", async (
   const failed = await runCommand(d, "tassel-skills", "install", { ...opts, manifest, skillsDir: home })
   assert.match(failed, /could not|failed/i)
 })
+
+const packManifest = (url, sha) => ({ sources: [{ id: "up", repo: url, commit: sha, license: "MIT", skills: [{ name: "tdd", path: "skills/eng/tdd", about: "test first" }] }] })
+async function localUpstream() {
+  const { execFileSync } = await import("node:child_process")
+  const up = await tmp(); const g = (...a) => execFileSync("git", a, { cwd: up, encoding: "utf8" }).trim()
+  g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t")
+  await fs.mkdir(path.join(up, "skills/eng/tdd"), { recursive: true })
+  await fs.writeFile(path.join(up, "skills/eng/tdd/SKILL.md"), "---\nname: tdd\ndescription: test first development helper for building features\n---\n\n# TDD\n")
+  g("add", "."); g("commit", "-qm", "i")
+  return packManifest("file://" + up, g("rev-parse", "HEAD"))
+}
+
+test("setup-tassel prepares the project, installs the pack once, and is safe to repeat", async () => {
+  const d = await tmp(); const home = path.join(await tmp(), "skills"); const manifest = await localUpstream()
+  let reloads = 0
+  const o = { ...opts, manifest, skillsDir: home, onSkillsInstalled: async () => { reloads++ } }
+  const first = await runCommand(d, "setup-tassel", "", o)
+  assert.match(first, /tdd/); assert.match(first, /recording/i); assert.match(first, /deploy/i)
+  assert.match(await fs.readFile(path.join(d, ".gitignore"), "utf8"), /\.tassel\//)
+  await fs.access(path.join(d, ".tassel/README.txt")); await fs.access(path.join(home, "tdd/SKILL.md"))
+  assert.equal(reloads, 1)
+  await runCommand(d, "setup-tassel", "", o) // second run: nothing left to download
+  assert.equal(reloads, 1)
+})
+test("setup-tassel with a name also starts that work session", async () => {
+  const d = await tmp(); const home = path.join(await tmp(), "skills"); const manifest = await localUpstream()
+  const msg = await runCommand(d, "setup-tassel", "Login Page", { ...opts, manifest, skillsDir: home })
+  assert.match(msg, /login-page/)
+  assert.equal((await (await import("../plugin/store.js")).getState(d)).active.name, "login-page")
+})
+test("setup-tassel still sets up recording when the download fails", async () => {
+  const d = await tmp(); const home = path.join(await tmp(), "skills")
+  const manifest = packManifest("file:///nonexistent", "a".repeat(40))
+  const msg = await runCommand(d, "setup-tassel", "", { ...opts, manifest, skillsDir: home })
+  assert.match(msg, /could not download/i); assert.match(msg, /recording/i)
+  await fs.access(path.join(d, ".tassel/README.txt"))
+})

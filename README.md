@@ -18,13 +18,15 @@ Or add it by hand to `opencode.jsonc` (per project, or `~/.config/opencode/openc
 { "plugins": ["github:astra-builds/Tassel"] }
 ```
 
-Then, once at the start of your project, in OpenCode:
+Then, at the start of every new project (or any time you want to check things are set up), type this in OpenCode:
 
 ```
-/tassel-skills install
+/setup-tassel
 ```
 
-This downloads a small starter pack of helper skills (see below). It shows you what it will download and from where, and uses one pinned, reviewed version of each. Run `/tassel-skills` on its own to preview without installing anything.
+or `/setup-tassel login-page` to also start a named work session. It is safe to run again: it turns on recording, downloads the starter skills only if they are missing (from one pinned version, listed in `skills.json`), and tells you what it did.
+
+After that you never type skill names. Just ask in plain words: "deploy to vercel", "commit my work", "open a pull request", "make this page look better". OpenCode shows the AI each skill's description and the AI picks the right one.
 
 ## What gets recorded (and where)
 
@@ -41,7 +43,8 @@ This downloads a small starter pack of helper skills (see below). It shows you w
 | `/tassel-pause` / `/tassel-resume` | Stop / restart recording for this project |
 | `/tassel-start <name>` | Begins a named work session (e.g. `/tassel-start login-page`) |
 | `/tassel-stop` | Ends the session and writes its report, named after the session, in Markdown and Word |
-| `/tassel-skills` / `/tassel-skills install` | Preview / download the starter skill pack |
+| `/setup-tassel [name]` | One-time project setup: recording + starter skills (+ optional session) |
+| `/tassel-skills` / `/tassel-skills install` | Preview / download only the starter skill pack |
 | `/tassel-export [md\|docx\|both]` | Writes the report to `tassel-report/` (Markdown by default) |
 
 Recording is always on; `/tassel-start` and `/tassel-stop` just mark where a piece of work begins and ends, so you get one report per session.
@@ -58,7 +61,7 @@ The report is named `ai-usage-<your git user.name>-<date>`, so teammates' report
 
 `frontend-design`, `frontend-ui-engineering`: guidance for better-looking, accessible UI.
 
-**Starter pack** (installed by `/tassel-skills install`, from [Matt Pocock's skills](https://github.com/mattpocock/skills), MIT-licensed, pinned to one commit): `grilling` (asks questions to sharpen a plan before coding), `tdd` (test-first features), `diagnosing-bugs` (a method for "it's broken"; includes scripts), `code-review` (check your changes before handing in). The list lives in `skills.json`.
+**Starter pack** (installed by `/setup-tassel`, from [Matt Pocock's skills](https://github.com/mattpocock/skills), MIT-licensed, pinned to one commit): `grilling` (asks questions to sharpen a plan before coding), `tdd` (test-first features), `diagnosing-bugs` (a method for "it's broken"; includes scripts), `code-review` (check your changes before handing in). The list lives in `skills.json`.
 
 ## Limits
 

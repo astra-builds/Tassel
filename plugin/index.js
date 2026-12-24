@@ -48,7 +48,7 @@ export default {
       try {
         const skills = [...(await loadSkills()), ...(await loadSkills(skillsHome()))]
         await ctx.skill.transform((editor) => {
-          for (const s of skills) if (!editor.get(s.name)) editor.add({ id: s.name, name: s.name, description: s.description, path: s.path, content: s.content })
+          for (const s of skills) if (!editor.get(s.name)) editor.add({ id: s.name, name: s.name, description: s.description, autoinvoke: true, path: s.path, content: s.content })
         })
       } catch (err) { warn(err) } // skills are a bonus; never stop logging because of them
     }
